@@ -1,0 +1,42 @@
+last 3 Queries 
+Query 1: Sales Performance by Customer Segment
+SELECT 
+    c.Segment,
+    COUNT(f.SalesKey) AS TotalOrders,
+    ROUND(SUM(f.Sales), 2) AS TotalRevenue,
+    ROUND(AVG(f.Sales), 2) AS AverageOrderValue,
+    ROUND(AVG(CAST(f.ShipDays AS FLOAT)), 2) AS AvgShippingDays
+FROM dbo.Fact_Sales f
+JOIN dbo.Dim_Customer c ON f.CustomerKey = c.CustomerKey
+GROUP BY c.Segment
+ORDER BY TotalRevenue DESC;
+
+
+
+Query 2: Top Product Categories & Sub-Categories by Revenue
+
+SELECT 
+    p.Category,
+    p.SubCategory,
+    COUNT(f.SalesKey) AS UnitsSold,
+    ROUND(SUM(f.Sales), 2) AS TotalRevenue,
+    ROUND(AVG(f.Sales), 2) AS AvgPricePerItem
+FROM dbo.Fact_Sales f
+JOIN dbo.Dim_Product p ON f.ProductKey = p.ProductKey
+GROUP BY p.Category, p.SubCategory
+ORDER BY p.Category, TotalRevenue DESC;
+
+
+
+
+
+Query 3: Sales Trend Over Time (Year & Month)
+SELECT 
+    d.Year,
+    d.Month,
+    ROUND(SUM(f.Sales), 2) AS MonthlyRevenue,
+    COUNT(f.SalesKey) AS MonthlyTransactions
+FROM dbo.Fact_Sales f
+JOIN dbo.Dim_Date d ON f.DateKey = d.DateKey
+GROUP BY d.Year, d.Month
+ORDER BY d.Year ASC, d.Month ASC;
